@@ -1,0 +1,35 @@
+name: Mac-Paket bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - name: OpenMAIC holen
+        run: |
+          git init app
+          cd app
+          git remote add origin https://github.com/THU-MAIC/OpenMAIC.git
+          git fetch --depth 1 origin 64b9085592e9343c1ab027e5ab2c2e6cbdae91e4
+          git checkout FETCH_HEAD
+
+      - name: Paket fuer Apple-Chip bauen
+        run: docker build -t openmaic-mac:latest app
+
+      - name: Paket als Datei speichern
+        run: |
+          docker save openmaic-mac:latest | gzip -1 > openmaic-mac.tar.gz
+          ls -lh openmaic-mac.tar.gz
+
+      - name: Datei zum Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: openmaic-mac
+          path: openmaic-mac.tar.gz
+          compression-level: 0
+          retention-days: 30
