@@ -18,8 +18,8 @@ jobs:
           git fetch --depth 1 origin 64b9085592e9343c1ab027e5ab2c2e6cbdae91e4
           git checkout FETCH_HEAD
 
-      - name: Paket fuer Apple-Chip bauen
-        run: docker build -t openmaic-mac:latest app
+      - name: Paket fuer Apple-Chip bauen (mit Kurs-Editor)
+        run: docker build --build-arg NEXT_PUBLIC_MAIC_EDITOR_ENABLED=true -t openmaic-mac:latest app
 
       - name: Paket als Datei speichern
         run: |
